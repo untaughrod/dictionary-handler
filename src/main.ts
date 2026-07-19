@@ -1,4 +1,11 @@
-import { App, Plugin, PluginSettingTab, Setting, Notice } from 'obsidian';
+import {
+	App,
+	Plugin,
+	PluginSettingTab,
+	Setting,
+	Notice,
+	Platform,
+} from 'obsidian';
 // We use standard Node.js modules to access the local file system.
 import * as fs from 'fs';
 import * as path from 'path';
@@ -8,6 +15,13 @@ export default class CustomDictionaryPlugin extends Plugin {
 	async onload() {
 		// Add the settings tab to Obsidian's settings menu
 		this.addSettingTab(new DictionarySettingTab(this.app, this));
+		// this checks if the opened session is happeing in a mobile or desktop environment, and shows a warning.
+		if (!Platform.isDesktopApp) {
+			new Notice(
+				'Custom Dictionary Manager is only supported on Desktop.',
+			);
+			return;
+		}
 	}
 }
 

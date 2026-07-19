@@ -141,7 +141,7 @@ class DictionarySettingTab extends PluginSettingTab {
 					text.inputEl.focus();
 				});
 
-				// Save and re-lock when the user clicks away (loses focus)
+				// Save and re-lock when the user clicks away (i.e. loses focus)
 				text.inputEl.addEventListener('blur', () => {
 					const newValue = text.getValue().trim();
 

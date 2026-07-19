@@ -93,7 +93,7 @@ class DictionarySettingTab extends PluginSettingTab {
 
 		let words = this.getWords();
 
-		// 1. INPUT FIELD FOR NEW WORDS
+		// 1. INPUT FIELD FOR NEW WORDS (Kept as a standard Setting row)
 		let newWord = '';
 		new Setting(containerEl)
 			.setName('Add new word')
@@ -106,12 +106,12 @@ class DictionarySettingTab extends PluginSettingTab {
 			.addButton((btn) =>
 				btn
 					.setButtonText('Add Word')
-					.setCta() // Makes the button visually prominent (Obsidian's primary accent color)
+					.setCta()
 					.onClick(() => {
 						if (newWord.trim()) {
 							words.push(newWord.trim());
 							this.saveWords(words);
-							this.display(); // Re-render the settings page to show the new word
+							this.display(); // Re-render to show the new word
 						}
 					}),
 			);
@@ -123,45 +123,74 @@ class DictionarySettingTab extends PluginSettingTab {
 			cls: 'setting-item-description',
 		});
 
-		// 2. RENDER EXISTING WORDS AS LOCKED FIELDS
+		// 2. CUSTOM FLEX CONTAINER FOR WORD-CLOUD LAYOUT
+		const wordsContainer = containerEl.createDiv();
+		// Standard flexbox rules to make items flow like words in a paragraph
+		wordsContainer.style.display = 'flex';
+		wordsContainer.style.flexWrap = 'wrap';
+		wordsContainer.style.gap = '8px'; // Space between words
+		wordsContainer.style.marginTop = '15px';
+
+		// 3. RENDER WORDS AS INLINE "CHIPS"
 		words.forEach((word, index) => {
-			const setting = new Setting(containerEl).addText((text) => {
-				text.setValue(word);
+			// Create a raw HTML input element instead of an Obsidian Setting wrapper
+			const inputEl = wordsContainer.createEl('input', {
+				type: 'text',
+				value: word,
+			});
 
-				// Set initial "locked" state
-				text.inputEl.readOnly = true;
-				text.inputEl.style.opacity = '0.6';
-				text.inputEl.style.cursor = 'pointer';
+			// --- Styling to make it look like a neat tag ---
+			// The 'ch' unit makes the width perfectly match the character count + 2 for padding
+			inputEl.style.width = `${Math.max(word.length + 2, 4)}ch`;
+			inputEl.style.padding = '4px 8px';
+			inputEl.style.borderRadius = '4px';
+			inputEl.style.border =
+				'1px solid var(--background-modifier-border)';
+			inputEl.style.background = 'var(--background-primary-alt)';
+			inputEl.style.color = 'var(--text-normal)';
+			inputEl.style.textAlign = 'center';
 
-				// Unlock on double-click
-				text.inputEl.addEventListener('dblclick', () => {
-					text.inputEl.readOnly = false;
-					text.inputEl.style.opacity = '1';
-					text.inputEl.style.cursor = 'text';
-					text.inputEl.focus();
-				});
+			// --- Initial Locked State ---
+			inputEl.readOnly = true;
+			inputEl.style.opacity = '0.7';
+			inputEl.style.cursor = 'pointer';
 
-				// Save and re-lock when the user clicks away (i.e. loses focus)
-				text.inputEl.addEventListener('blur', () => {
-					const newValue = text.getValue().trim();
+			// --- Dynamic Resizing ---
+			// Expands or shrinks the field naturally as the user types a new word
+			inputEl.addEventListener('input', () => {
+				inputEl.style.width = `${Math.max(inputEl.value.length + 2, 4)}ch`;
+			});
 
-					// Re-lock visuals
-					text.inputEl.readOnly = true;
-					text.inputEl.style.opacity = '0.6';
-					text.inputEl.style.cursor = 'pointer';
+			// --- Interaction Events ---
+			inputEl.addEventListener('dblclick', () => {
+				inputEl.readOnly = false;
+				inputEl.style.opacity = '1';
+				inputEl.style.cursor = 'text';
+				inputEl.style.border = '1px solid var(--interactive-accent)'; // Highlight border
+				inputEl.focus();
+			});
 
-					if (newValue === '') {
-						// If empty, delete the word from the array
-						words.splice(index, 1);
-						this.saveWords(words);
-						this.display();
-					} else if (newValue !== word) {
-						// If changed, update the specific entry
-						words[index] = newValue;
-						this.saveWords(words);
-						this.display();
-					}
-				});
+			inputEl.addEventListener('blur', () => {
+				const newValue = inputEl.value.trim();
+
+				if (newValue === '') {
+					// Delete
+					words.splice(index, 1);
+					this.saveWords(words);
+					this.display();
+				} else if (newValue !== word) {
+					// Update
+					words[index] = newValue;
+					this.saveWords(words);
+					this.display();
+				} else {
+					// If they didn't change anything, just re-lock it visually without saving
+					inputEl.readOnly = true;
+					inputEl.style.opacity = '0.7';
+					inputEl.style.cursor = 'pointer';
+					inputEl.style.border =
+						'1px solid var(--background-modifier-border)';
+				}
 			});
 		});
 	}

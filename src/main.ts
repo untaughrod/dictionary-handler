@@ -84,6 +84,25 @@ class DictionarySettingTab extends PluginSettingTab {
 
 		containerEl.createEl('h2', { text: 'Custom Dictionary Manager' });
 
+		// --- 1. NEW: DISCLAIMER / INFO BOX ---
+		const infoBox = containerEl.createDiv();
+		// Styling it like an Obsidian callout
+		infoBox.style.backgroundColor = 'var(--background-modifier-message)';
+		infoBox.style.padding = '12px 16px';
+		infoBox.style.borderRadius = '8px';
+		infoBox.style.marginBottom = '20px';
+		infoBox.style.borderLeft = '4px solid var(--interactive-accent)';
+
+		infoBox.createEl('div', {
+			text: 'Restart required for spellchecker to update',
+			cls: 'setting-item-name',
+			attr: { style: 'margin-bottom: 6px; font-weight: bold;' },
+		});
+		infoBox.createEl('div', {
+			text: 'Your changes are saved to the dictionary file instantly. However, Obsidian’s spellchecker only reads this file when the app first launches. You must completely close and reopen Obsidian for it to stop putting red lines under your new words.',
+			cls: 'setting-item-description',
+		});
+
 		if (!fs.existsSync(this.dictionaryPath)) {
 			containerEl.createEl('p', {
 				text: `Could not find dictionary file at: ${this.dictionaryPath}`,
@@ -93,7 +112,7 @@ class DictionarySettingTab extends PluginSettingTab {
 
 		let words = this.getWords();
 
-		// 1. INPUT FIELD FOR NEW WORDS (Kept as a standard Setting row)
+		// 2. INPUT FIELD FOR NEW WORDS
 		let newWord = '';
 		new Setting(containerEl)
 			.setName('Add new word')
@@ -123,50 +142,48 @@ class DictionarySettingTab extends PluginSettingTab {
 			cls: 'setting-item-description',
 		});
 
-		// 2. CUSTOM FLEX CONTAINER FOR WORD-CLOUD LAYOUT
+		// 3. CUSTOM FLEX CONTAINER
 		const wordsContainer = containerEl.createDiv();
-		// Standard flexbox rules to make items flow like words in a paragraph
 		wordsContainer.style.display = 'flex';
 		wordsContainer.style.flexWrap = 'wrap';
-		wordsContainer.style.gap = '8px'; // Space between words
+		// INCREASED: The space between the individual word blocks
+		wordsContainer.style.gap = '12px';
 		wordsContainer.style.marginTop = '15px';
 
-		// 3. RENDER WORDS AS INLINE "CHIPS"
+		// 4. RENDER WORDS AS CHIPS
 		words.forEach((word, index) => {
-			// Create a raw HTML input element instead of an Obsidian Setting wrapper
 			const inputEl = wordsContainer.createEl('input', {
 				type: 'text',
 				value: word,
 			});
 
-			// --- Styling to make it look like a neat tag ---
-			// The 'ch' unit makes the width perfectly match the character count + 2 for padding
-			inputEl.style.width = `${Math.max(word.length + 2, 4)}ch`;
-			inputEl.style.padding = '4px 8px';
-			inputEl.style.borderRadius = '4px';
+			// INCREASED: +4 to the 'ch' calculation so text has room to breathe with the new padding
+			inputEl.style.width = `${Math.max(word.length + 4, 6)}ch`;
+			// INCREASED: Internal padding of the text box (top/bottom, left/right)
+			inputEl.style.padding = '6px 14px';
+			inputEl.style.borderRadius = '6px';
 			inputEl.style.border =
 				'1px solid var(--background-modifier-border)';
 			inputEl.style.background = 'var(--background-primary-alt)';
 			inputEl.style.color = 'var(--text-normal)';
 			inputEl.style.textAlign = 'center';
+			// Keeps the padding from expanding the box beyond our desired width
+			inputEl.style.boxSizing = 'border-box';
 
-			// --- Initial Locked State ---
 			inputEl.readOnly = true;
 			inputEl.style.opacity = '0.7';
 			inputEl.style.cursor = 'pointer';
 
-			// --- Dynamic Resizing ---
-			// Expands or shrinks the field naturally as the user types a new word
+			// INCREASED: Update dynamic resizing calculation to match the new width logic
 			inputEl.addEventListener('input', () => {
-				inputEl.style.width = `${Math.max(inputEl.value.length + 2, 4)}ch`;
+				inputEl.style.width = `${Math.max(inputEl.value.length + 4, 6)}ch`;
 			});
 
-			// --- Interaction Events ---
 			inputEl.addEventListener('dblclick', () => {
 				inputEl.readOnly = false;
 				inputEl.style.opacity = '1';
 				inputEl.style.cursor = 'text';
-				inputEl.style.border = '1px solid var(--interactive-accent)'; // Highlight border
+				inputEl.style.border = '1px solid var(--interactive-accent)';
 				inputEl.focus();
 			});
 
@@ -174,17 +191,14 @@ class DictionarySettingTab extends PluginSettingTab {
 				const newValue = inputEl.value.trim();
 
 				if (newValue === '') {
-					// Delete
 					words.splice(index, 1);
 					this.saveWords(words);
 					this.display();
 				} else if (newValue !== word) {
-					// Update
 					words[index] = newValue;
 					this.saveWords(words);
 					this.display();
 				} else {
-					// If they didn't change anything, just re-lock it visually without saving
 					inputEl.readOnly = true;
 					inputEl.style.opacity = '0.7';
 					inputEl.style.cursor = 'pointer';

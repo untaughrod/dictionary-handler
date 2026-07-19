@@ -1,0 +1,11 @@
+{
+	"id": "dictionary-handler",
+	"name": "Dictionary Handler",
+	"version": "1.0.0",
+	"minAppVersion": "1.0.0",
+	"description": "Add new words or terms to your custom dictionary directly from the settings tab!",
+	"author": "Thales Medeiros",
+	"authorUrl": "https://www.untaughrod.com/",
+	"fundingUrl": "https://ko-fi.com/untaughrod",
+	"isDesktopOnly": false
+}

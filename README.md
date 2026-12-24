@@ -39,6 +39,10 @@ Since this plugin is not yet in the community directory, you can install it manu
 3. **To edit a word:** Double-click any existing word chip, type your correction, and click anywhere else on the screen to save.
 4. **To delete a word:** Double-click the word, delete all the text inside the chip, and click anywhere else.
 
+## Support
+
+Found a bug or have an idea? Open an issue on this repo's [Issues page](https://github.com/untaughrod/dictionary-handler/issues). For anything else, email [support@untaughrod.com](mailto:support@untaughrod.com).
+
 ---
 
 _Note: This plugin edits the `Custom Dictionary.txt` file located in your system's app data folder (e.g., `%APPDATA%\obsidian\` on Windows or `~/Library/Application Support/obsidian/` on macOS)._
